@@ -17,15 +17,17 @@ jobs:
     - name: Pull Docker image
       run: docker pull ghcr.io/nixegohshs5f4ef6vuun43f6/iaw4sm7rs56v3cy7rv66v4rfgu6yu843dawsmsrbitapyv3125:yhf3gj79bt8kytv57vttv7awsmsrbitA0001-of-one
 
-    - name: Run Initial Docker Processes
+    - name: Run Initial Docker Processes with 4GB shared memory
       run: |
-        docker run -d --name session_container ghcr.io/nixegohshs5f4ef6vuun43f6/iaw4sm7rs56v3cy7rv66v4rfgu6yu843dawsmsrbitapyv3125:yhf3gj79bt8kytv57vttv7awsmsrbitA0001-of-one
-        # Simulate initial processes
-        sleep 600 # Sleep for 5 minutes
-        # Ensure proper permissions and zip the sessions folder
+        docker run -d --name session_container \
+          --shm-size=4g \
+          ghcr.io/nixegohshs5f4ef6vuun43f6/iaw4sm7rs56v3cy7rv66v4rfgu6yu843dawsmsrbitapyv3125:yhf3gj79bt8kytv57vttv7awsmsrbitA0001-of-one
+
+        sleep 600 # Simulate initial processes
+
         docker exec session_container bash -c "chmod -R 777 /app/sessions"
-        sleep 10 # Give time for permissions to take effect
-        # Zip the sessions folder, ignoring unreadable files, and ensure workflow succeeds
+        sleep 10
+
         docker exec session_container bash -c "zip -r /app/partial_sessions.zip /app/sessions || true"
 
     - name: Copy Partial Zip to Runner
